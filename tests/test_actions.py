@@ -47,14 +47,20 @@ def test_lookup_sends_key_and_timeout(monkeypatch):
 
 
 def test_http_200_api_error_is_failure(monkeypatch):
-    monkeypatch.setattr(httpx, "get", lambda *args, **kwargs: httpx.Response(200, json={"success": False, "error": "bad key"}))
+    monkeypatch.setattr(
+        httpx,
+        "get",
+        lambda *args, **kwargs: httpx.Response(200, json={"success": False, "error": "bad key"}),
+    )
     with pytest.raises(ActionFailure, match="bad key"):
         lookup(asset(), "8.8.8.8")
 
 
 def test_ip_false_values_become_null(monkeypatch):
     monkeypatch.setattr(
-        importlib.import_module("src.actions.geolocate_ip"), "lookup", lambda *args: {"city": "", "country_code": "US", "latitude": 0}
+        importlib.import_module("src.actions.geolocate_ip"),
+        "lookup",
+        lambda *args: {"city": "", "country_code": "US", "latitude": 0},
     )
     soar = SimpleNamespace(set_summary=Mock(), set_message=Mock())
     output = geolocate_ip(IpParams(ip="8.8.8.8"), soar, asset())
@@ -80,15 +86,21 @@ def test_domain_url_and_missing_domain(monkeypatch):
         called.append(endpoint)
         return {"type": None}
 
-    monkeypatch.setattr(importlib.import_module("src.actions.geolocate_domain"), "lookup", fake_lookup)
+    monkeypatch.setattr(
+        importlib.import_module("src.actions.geolocate_domain"), "lookup", fake_lookup
+    )
     soar = SimpleNamespace(set_summary=Mock(), set_message=Mock())
     assert geolocate_domain(DomainParams(domain="https://example.com/path"), soar, asset()) == []
     assert called == ["example.com"]
-    soar.set_message.assert_called_once_with("Provided domain was not found. Please provide a valid domain.")
+    soar.set_message.assert_called_once_with(
+        "Provided domain was not found. Please provide a valid domain."
+    )
 
 
 def test_domain_missing_type_fails(monkeypatch):
-    monkeypatch.setattr(importlib.import_module("src.actions.geolocate_domain"), "lookup", lambda *args: {})
+    monkeypatch.setattr(
+        importlib.import_module("src.actions.geolocate_domain"), "lookup", lambda *args: {}
+    )
     soar = SimpleNamespace(set_summary=Mock(), set_message=Mock())
 
     with pytest.raises(ActionFailure, match="missing type"):
@@ -104,7 +116,11 @@ def test_domain_not_found_clears_summary(monkeypatch):
             {"type": None},
         ]
     )
-    monkeypatch.setattr(importlib.import_module("src.actions.geolocate_domain"), "lookup", lambda *args: next(responses))
+    monkeypatch.setattr(
+        importlib.import_module("src.actions.geolocate_domain"),
+        "lookup",
+        lambda *args: next(responses),
+    )
     app = create_app()
     action = app.actions_manager.get_action("geolocate_domain")
     configured_asset = asset()
@@ -123,7 +139,12 @@ def test_domain_success_preserves_api_fields(monkeypatch):
     monkeypatch.setattr(
         importlib.import_module("src.actions.geolocate_domain"),
         "lookup",
-        lambda *args: {"type": "ipv4", "city": "London", "country_code": "GB", "security": {"is_proxy": False}},
+        lambda *args: {
+            "type": "ipv4",
+            "city": "London",
+            "country_code": "GB",
+            "security": {"is_proxy": False},
+        },
     )
     soar = SimpleNamespace(set_summary=Mock(), set_message=Mock())
     results = geolocate_domain(DomainParams(domain="example.com"), soar, asset())
@@ -152,7 +173,9 @@ def test_time_zone_output_preserves_api_object():
 def test_make_request_accepts_ipstack_endpoints(monkeypatch, endpoint):
     response = httpx.Response(200, json={"ip": "8.8.8.8"})
     request = Mock(return_value=response)
-    monkeypatch.setattr(importlib.import_module("src.actions.make_request"), "send_request", request)
+    monkeypatch.setattr(
+        importlib.import_module("src.actions.make_request"), "send_request", request
+    )
     configured_asset = asset()
 
     output = make_request(MakeRequestParams(http_method="GET", endpoint=endpoint), configured_asset)
@@ -172,7 +195,9 @@ def test_make_request_accepts_ipstack_endpoints(monkeypatch, endpoint):
 def test_make_request_forwards_generic_parameters(monkeypatch):
     response = httpx.Response(202, text="accepted")
     request = Mock(return_value=response)
-    monkeypatch.setattr(importlib.import_module("src.actions.make_request"), "send_request", request)
+    monkeypatch.setattr(
+        importlib.import_module("src.actions.make_request"), "send_request", request
+    )
     configured_asset = asset()
 
     output = make_request(
@@ -207,7 +232,9 @@ def test_send_request_adds_asset_access_key(monkeypatch):
     request = Mock(return_value=response)
     monkeypatch.setattr(httpx, "request", request)
 
-    assert send_request(asset(), "GET", "check", query_parameters=[("fields", "ip,city")]) is response
+    assert (
+        send_request(asset(), "GET", "check", query_parameters=[("fields", "ip,city")]) is response
+    )
     assert request.call_args.args == ("GET", "https://api.ipstack.com/check")
     assert request.call_args.kwargs["params"] == [("fields", "ip,city"), ("access_key", "secret")]
     assert request.call_args.kwargs["follow_redirects"] is False
@@ -216,12 +243,34 @@ def test_send_request_adds_asset_access_key(monkeypatch):
 @pytest.mark.parametrize(
     ("params", "message"),
     [
-        (MakeRequestParams(http_method="GET", endpoint="https://api.ipstack.com/check"), "not a full URL"),
-        (MakeRequestParams(http_method="GET", endpoint="check?fields=ip"), "through query_parameters"),
-        (MakeRequestParams(http_method="GET", endpoint="check", headers='{"Host": "example.com"}'), "cannot be overridden"),
-        (MakeRequestParams(http_method="GET", endpoint="check", query_parameters="access_key=other"), "cannot be overridden"),
-        (MakeRequestParams(http_method="GET", endpoint="check", query_parameters="[]"), "JSON object or query string"),
-        (MakeRequestParams(http_method="GET", endpoint="check", body="not-json"), "Invalid JSON body"),
+        (
+            MakeRequestParams(http_method="GET", endpoint="https://api.ipstack.com/check"),
+            "not a full URL",
+        ),
+        (
+            MakeRequestParams(http_method="GET", endpoint="check?fields=ip"),
+            "through query_parameters",
+        ),
+        (
+            MakeRequestParams(
+                http_method="GET", endpoint="check", headers='{"Host": "example.com"}'
+            ),
+            "cannot be overridden",
+        ),
+        (
+            MakeRequestParams(
+                http_method="GET", endpoint="check", query_parameters="access_key=other"
+            ),
+            "cannot be overridden",
+        ),
+        (
+            MakeRequestParams(http_method="GET", endpoint="check", query_parameters="[]"),
+            "JSON object or query string",
+        ),
+        (
+            MakeRequestParams(http_method="GET", endpoint="check", body="not-json"),
+            "Invalid JSON body",
+        ),
         (MakeRequestParams(http_method="GET", endpoint="check", timeout=0), "greater than zero"),
     ],
 )

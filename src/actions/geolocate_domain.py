@@ -46,7 +46,9 @@ class DomainParams(Params):
         except ValueError as exc:
             raise ValueError("Domain must be a valid domain or URL") from exc
 
-        if "," in normalized and (not parsed.scheme or not parsed.hostname or "," in parsed.hostname):
+        if "," in normalized and (
+            not parsed.scheme or not parsed.hostname or "," in parsed.hostname
+        ):
             raise ValueError("Domain must contain a single domain or URL")
         return normalized
 
@@ -64,6 +66,8 @@ def geolocate_domain(params: DomainParams, soar: SOARClient, asset: Asset) -> li
         soar.set_summary(None)
         soar.set_message("Provided domain was not found. Please provide a valid domain.")
         return []
-    soar.set_summary(GeoSummary(city=response.get("city"), country_code=response.get("country_code")))
+    soar.set_summary(
+        GeoSummary(city=response.get("city"), country_code=response.get("country_code"))
+    )
     soar.set_message(f"City: {response.get('city')}, Country code: {response.get('country_code')}")
     return [GeoOutput(**response)]

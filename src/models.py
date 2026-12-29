@@ -23,7 +23,9 @@ class LanguageOutput(ActionOutput):
 class LocationOutput(ActionOutput):
     calling_code: str | None = OutputField(example_values=["91"])
     capital: str | None = OutputField(example_values=["Washington D.C."])
-    country_flag: str | None = OutputField(cef_types=["url"], example_values=["http://assets.ipstack.com/flags/in.svg"])
+    country_flag: str | None = OutputField(
+        cef_types=["url"], example_values=["http://assets.ipstack.com/flags/in.svg"]
+    )
     country_flag_emoji: str | None = OutputField(example_values=["🆪🇳"])
     country_flag_emoji_unicode: str | None = OutputField(example_values=["U+1F1EE U+1F1F3"])
     geoname_id: float | None = OutputField(example_values=[1270033])
@@ -45,7 +47,10 @@ class GeoOutput(PermissiveActionOutput):
     continent_name: str | None = OutputField(example_values=["Asia"])
     country_code: str | None = OutputField(example_values=["US"])
     country_name: str | None = OutputField(column_name="Country", example_values=["United States"])
-    ip: str | None = OutputField(cef_types=["ip", "ipv6"], example_values=["216.58.100.174", "2405:205:c00b:98f7:9103:6255:bf6:19d5"])
+    ip: str | None = OutputField(
+        cef_types=["ip", "ipv6"],
+        example_values=["216.58.100.174", "2405:205:c00b:98f7:9103:6255:bf6:19d5"],
+    )
     latitude: float | None = OutputField(example_values=[37.4002, 23.0013])
     longitude: float | None = OutputField(example_values=[-122.0004, 72.6007])
     metro_code: float | None = OutputField(example_values=[800])

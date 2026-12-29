@@ -47,10 +47,14 @@ def _headers(value: str | None) -> dict[str, str] | None:
         headers = json.loads(value)
     except (json.JSONDecodeError, TypeError) as exc:
         raise ActionFailure("Invalid JSON headers") from exc
-    if not isinstance(headers, dict) or not all(isinstance(key, str) and isinstance(item, str) for key, item in headers.items()):
+    if not isinstance(headers, dict) or not all(
+        isinstance(key, str) and isinstance(item, str) for key, item in headers.items()
+    ):
         raise ActionFailure("Invalid JSON headers: provide an object containing string values")
     if any(key.lower() in BLOCKED_HEADERS for key in headers):
-        raise ActionFailure("Authorization, Host, and Proxy-Authorization headers cannot be overridden")
+        raise ActionFailure(
+            "Authorization, Host, and Proxy-Authorization headers cannot be overridden"
+        )
     return headers
 
 
@@ -67,7 +71,11 @@ def _query_parameters(value: str | None) -> dict[str, Any] | list[tuple[str, str
         if not isinstance(query_parameters, dict):
             raise ActionFailure("Invalid query parameters: provide a JSON object or query string")
 
-    keys = query_parameters if isinstance(query_parameters, dict) else (key for key, _ in query_parameters)
+    keys = (
+        query_parameters
+        if isinstance(query_parameters, dict)
+        else (key for key, _ in query_parameters)
+    )
     if any(str(key).lower() == "access_key" for key in keys):
         raise ActionFailure("The asset access key cannot be overridden")
     return query_parameters

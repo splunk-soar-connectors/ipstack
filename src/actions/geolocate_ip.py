@@ -27,7 +27,9 @@ field_validator = getattr(pydantic, "field_validator")
 
 
 class IpParams(Params):
-    ip: str = Param(description="IP to lookup", primary=True, cef_types=["ip", "ipv6"], column_name="IP")
+    ip: str = Param(
+        description="IP to lookup", primary=True, cef_types=["ip", "ipv6"], column_name="IP"
+    )
 
     @field_validator("ip")
     @classmethod
@@ -42,6 +44,8 @@ class IpParams(Params):
 def geolocate_ip(params: IpParams, soar: SOARClient, asset: Asset) -> GeoOutput:
     response = lookup(asset, params.ip)
     response = {key: value if value else None for key, value in response.items()}
-    soar.set_summary(GeoSummary(city=response.get("city"), country_code=response.get("country_code")))
+    soar.set_summary(
+        GeoSummary(city=response.get("city"), country_code=response.get("country_code"))
+    )
     soar.set_message(f"City: {response.get('city')}, Country code: {response.get('country_code')}")
     return GeoOutput(**response)

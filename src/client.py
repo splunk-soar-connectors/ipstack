@@ -56,7 +56,9 @@ def send_request(
         raise ActionFailure(f"Error connecting to ipstack. Details: {type(exc).__name__}") from exc
 
 
-def get_response(asset: Asset, endpoint: str, *, timeout: int = 30, verify_ssl: bool = True) -> httpx.Response:
+def get_response(
+    asset: Asset, endpoint: str, *, timeout: int = 30, verify_ssl: bool = True
+) -> httpx.Response:
     scheme = "https" if asset.use_ssl else "http"
     try:
         return httpx.get(
@@ -82,15 +84,23 @@ def lookup(asset: Asset, endpoint: str) -> dict:
             raise ActionFailure("Unable to parse JSON response. Expected an object")
         if 200 <= response.status_code < 399 and data.get("success", True):
             return data
-        raise ActionFailure(f"Error from server. Status Code: {response.status_code} Data from server: {response.text}")
+        raise ActionFailure(
+            f"Error from server. Status Code: {response.status_code} Data from server: {response.text}"
+        )
 
     if "html" in content_type:
         from bs4 import BeautifulSoup
 
-        message = "\n".join(line.strip() for line in BeautifulSoup(response.text, "html.parser").get_text().splitlines() if line.strip())
+        message = "\n".join(
+            line.strip()
+            for line in BeautifulSoup(response.text, "html.parser").get_text().splitlines()
+            if line.strip()
+        )
         raise ActionFailure(f"Status Code: {response.status_code}. Data from server:\n{message}\n")
     if not response.text:
         if response.status_code == 200:
             return {}
         raise ActionFailure("Empty response and no information in the header")
-    raise ActionFailure(f"Can't process response from server. Status Code: {response.status_code} Data from server: {response.text}")
+    raise ActionFailure(
+        f"Can't process response from server. Status Code: {response.status_code} Data from server: {response.text}"
+    )
