@@ -21,9 +21,8 @@ from ..asset import Asset
 from ..client import lookup
 from ..models import GeoOutput, GeoSummary
 
-
 # Pydantic exposes this helper dynamically, so import it through the module to keep static analysis accurate.
-field_validator = getattr(pydantic, "field_validator")
+field_validator = pydantic.field_validator
 
 
 class IpParams(Params):

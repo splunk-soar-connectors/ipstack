@@ -23,7 +23,6 @@ from soar_sdk.params import MakeRequestParams
 from ..asset import Asset
 from ..client import send_request
 
-
 DEFAULT_REQUEST_TIMEOUT_SECONDS = 30
 BLOCKED_HEADERS = {"authorization", "host", "proxy-authorization"}
 URL_SCHEME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")

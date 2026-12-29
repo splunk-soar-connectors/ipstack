@@ -22,8 +22,7 @@ from ..asset import Asset
 from ..client import lookup
 from ..models import GeoOutput, GeoSummary
 
-
-field_validator = getattr(pydantic, "field_validator")
+field_validator = pydantic.field_validator
 
 
 class DomainParams(Params):
